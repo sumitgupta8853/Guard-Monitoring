@@ -7,6 +7,8 @@ const userSchema = new mongoose.Schema(
     passwordHash: { type: String, required: true },
     role: { type: String, enum: ['admin', 'guard'], required: true, index: true },
     guardId: { type: mongoose.Schema.Types.ObjectId, ref: 'Guard', default: null, index: true },
+    companyId: { type: mongoose.Schema.Types.ObjectId, ref: 'Company', default: null, index: true },
+    isSuperAdmin: { type: Boolean, default: false, index: true },
     disabled: { type: Boolean, default: false },
   },
   { timestamps: true }

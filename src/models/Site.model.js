@@ -8,6 +8,7 @@ const siteSchema = new mongoose.Schema(
     lng: { type: Number, required: true, min: -180, max: 180 },
     radiusMeters: { type: Number, required: true, min: 10, max: 10000 },
     address: { type: String, default: '' },
+    companyId: { type: mongoose.Schema.Types.ObjectId, ref: 'Company', default: null, index: true },
   },
   { timestamps: true }
 );

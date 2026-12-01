@@ -5,8 +5,15 @@ const sites = require('../controllers/admin.sites.controller');
 const guards = require('../controllers/admin.guards.controller');
 const reports = require('../controllers/admin.reports.controller');
 const pushAdmin = require('../controllers/admin.push.controller');
+const companies = require('../controllers/admin.companies.controller');
 
 router.use(requireAuth('admin'));
+
+// ---------- companies ----------
+router.get('/companies', asyncHandler(companies.listCompanies));
+router.post('/companies', asyncHandler(companies.createCompany));
+router.post('/admins', asyncHandler(companies.createCompanyAdmin));
+
 
 // ---------- sites ----------
 router.post('/sites', asyncHandler(sites.createSite));

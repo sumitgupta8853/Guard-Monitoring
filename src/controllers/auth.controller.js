@@ -27,7 +27,8 @@ async function login(req, res) {
     return res.status(403).json({ error: 'account is deactivated' });
 
   fails.delete(key);
-  res.json({ token: sign(user), role: user.role, guardId: user.guardId || null });
+  const responseRole = user.isSuperAdmin ? 'superAdmin' : user.role;
+  res.json({ token: sign(user), role: responseRole, guardId: user.guardId || null });
 }
 
 module.exports = { login };

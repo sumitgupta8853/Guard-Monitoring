@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Guard Monitor API",
-    "description": "Attendance+geofence. Import env, run Auth>Admin Login first.",
+    "description": "Attendance+geofence with company-scoped admin. Super admin sees all companies; regular admin sees only their company. Import env, run Auth>Admin Login first.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -76,6 +76,55 @@
               }
             }
           ],
+          "response": []
+        },
+        {
+          "name": "Company Admin Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "api",
+                "auth",
+                "login"
+              ],
+              "query": []
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"username\": \"<COMPANY_ADMIN_USERNAME>\",\n  \"password\": \"<COMPANY_ADMIN_PASSWORD>\"\n}"
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "type": "text/javascript",
+                  "exec": [
+                    "var j=pm.response.json();if(j.token){pm.environment.set('companyAdminToken',j.token);if(j.id)pm.environment.set('companyAdminId',j.id);}"
+                  ]
+                }
+              }
+            ]
+          },
           "response": []
         },
         {
@@ -162,6 +211,146 @@
       ]
     },
     {
+      "name": "Admin - Companies",
+      "item": [
+        {
+          "name": "List Companies",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {adminToken}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/companies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "api",
+                "admin",
+                "companies"
+              ],
+              "query": []
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "response": []
+          },
+          "response": []
+        },
+        {
+          "name": "Create Company",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {adminToken}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/companies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "api",
+                "admin",
+                "companies"
+              ],
+              "query": []
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"name\": \"<COMPANY_NAME>\"\n}"
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "type": "text/javascript",
+                  "exec": [
+                    "var j=pm.response.json();if(j.id)pm.environment.set('companyId',j.id);else if(j._id)pm.environment.set('companyId',j._id);"
+                  ]
+                }
+              }
+            ]
+          },
+          "response": []
+        },
+        {
+          "name": "Create Company Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {adminToken}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/admins",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "api",
+                "admin",
+                "admins"
+              ],
+              "query": []
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"username\": \"<NEW_ADMIN_USERNAME>\",\n  \"password\": \"<NEW_ADMIN_PASSWORD>\",\n  \"companyId\": \"{{companyId}}\"\n}"
+            },
+            "response": []
+          },
+          "response": []
+        }
+      ],
+      "response": []
+    },
+    {
       "name": "Admin - Sites",
       "item": [
         {
@@ -193,7 +382,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Warehouse\",\n  \"lat\": 24.8607,\n  \"lng\": 67.0011,\n  \"radiusMeters\": 100,\n  \"address\": \"Karachi\"\n}",
+              "raw": "{\n  \"name\": \"Warehouse\",\n  \"lat\": 24.8607,\n  \"lng\": 67.0011,\n  \"radiusMeters\": 100,\n  \"address\": \"Karachi\",\n  \"companyId\": \"{{companyId}}\"  // only for super admin\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -341,7 +530,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Ali Khan\",\n  \"username\": \"ali\",\n  \"password\": \"secret123\",\n  \"phone\": \"0300-1234567\",\n  \"cnic\": \"42101-1234567-1\",\n  \"address\": \"Karachi\",\n  \"emergencyContact\": \"0301-7654321\",\n  \"siteId\": \"{{siteId}}\",\n  \"shift\": {\n    \"start\": \"08:00\",\n    \"end\": \"20:00\"\n  }\n}",
+              "raw": "{\n  \"name\": \"Ali Khan\",\n  \"username\": \"ali\",\n  \"password\": \"secret123\",\n  \"phone\": \"0300-1234567\",\n  \"cnic\": \"42101-1234567-1\",\n  \"address\": \"Karachi\",\n  \"emergencyContact\": \"0301-7654321\",\n  \"siteId\": \"{{siteId}}\",\n  \"companyId\": \"{{companyId}}\",  // only for super admin\n  \"shift\": {\n    \"start\": \"08:00\",\n    \"end\": \"20:00\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"

@@ -82,7 +82,11 @@ async function checkIn(req, res) {
   let lateMinutes = 0;
   const start = g.shift && toMinutes(g.shift.start);
   if (start != null) {
-    lateMinutes = now.getHours() * 60 + now.getMinutes() - start;
+    // Use UTC to match checkInAt (stored as ISO 8601 UTC).
+    // Set TZ env var to your guard's local zone (e.g. TZ=Asia/Kolkata)
+    // so shift.start "10:00" aligns with the guard's wall-clock time.
+    const nowUtcMinutes = now.getUTCHours() * 60 + now.getUTCMinutes();
+    lateMinutes = nowUtcMinutes - start;
     late = lateMinutes > cfg.LATE_GRACE_MIN;
     lateMinutes = Math.max(0, lateMinutes);
   }

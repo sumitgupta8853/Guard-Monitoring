@@ -58,28 +58,43 @@ function readSite(b, partial = false) {
 async function createSite(req, res) {
   const r = readSite(req.body || {});
   if (r.error) return res.status(400).json({ error: r.error });
-  const site = await Site.create(r.value);
+  const siteData = { ...r.value };
+  if (!req.user.isSuperAdmin) {
+    siteData.companyId = req.user.companyId;
+  } else if (req.body.companyId !== undefined) {
+    siteData.companyId = req.body.companyId;
+  }
+  const site = await Site.create(siteData);
   res.status(201).json(site.toJSON());
 }
 
-async function listSites(_req, res) {
-  res.json((await Site.find().sort({ createdAt: -1 })).map((s) => s.toJSON()));
+async function listSites(req, res) {
+  const query = req.user.isSuperAdmin ? {} : { companyId: req.user.companyId };
+  res.json((await Site.find(query).sort({ createdAt: -1 })).map((s) => s.toJSON()));
 }
 
 async function updateSite(req, res) {
-  const site = await Site.findById(req.params.id);
+  const query = req.user.isSuperAdmin ? { _id: req.params.id } : { _id: req.params.id, companyId: req.user.companyId };
+  const site = await Site.findOne(query);
   if (!site) return res.status(404).json({ error: 'site not found' });
   const r = readSite(req.body || {}, true);
   if (r.error) return res.status(400).json({ error: r.error });
+  if (req.user.isSuperAdmin && req.body.companyId !== undefined) {
+    site.companyId = req.body.companyId;
+  }
   Object.assign(site, r.value);
   await site.save();
   res.json(site.toJSON());
 }
 
 async function deleteSite(req, res) {
-  if (await Guard.exists({ siteId: req.params.id, active: true }))
+  const guardQuery = req.user.isSuperAdmin
+    ? { siteId: req.params.id, active: true }
+    : { siteId: req.params.id, active: true, companyId: req.user.companyId };
+  if (await Guard.exists(guardQuery))
     return res.status(409).json({ error: 'site still has active guards assigned' });
-  const site = await Site.findByIdAndDelete(req.params.id);
+  const siteQuery = req.user.isSuperAdmin ? { _id: req.params.id } : { _id: req.params.id, companyId: req.user.companyId };
+  const site = await Site.findOneAndDelete(siteQuery);
   if (!site) return res.status(404).json({ error: 'site not found' });
   res.json({ ok: true });
 }

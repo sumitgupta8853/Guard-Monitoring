@@ -6,6 +6,7 @@ const guardSchema = new mongoose.Schema(
     name: { type: String, required: true, trim: true },
     username: { type: String, required: true, lowercase: true, trim: true, index: true },
     siteId: { type: mongoose.Schema.Types.ObjectId, ref: 'Site', required: true, index: true },
+    companyId: { type: mongoose.Schema.Types.ObjectId, ref: 'Company', default: null, index: true },
     shift: {
       start: { type: String, default: null }, // "HH:MM"
       end: { type: String, default: null },
