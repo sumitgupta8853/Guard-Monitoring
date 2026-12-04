@@ -1,9 +1,9 @@
 const cfg = require('../config');
 const { fileUrl } = require('../utils/fileUrl');
 
-// STRICT hourly proof-of-presence: wall-clock top-of-hour slots.
-// Slot N (1-based) is due at the Nth top-of-hour strictly after checkInAt.
-// The 11:00 photo is accepted ONLY inside [10:55, 11:05] — not before, not after.
+// STRICT hourly proof-of-presence: slots due exactly 1 hour after check-in.
+// Slot N (1-based) is due at checkInAt + N * intervalMs (default 1 hour).
+// Example: check-in 11:18 -> slot 1 due 12:18. Window [12:13, 12:23].
 // A closed window with no photo is a permanent miss (checkout stays allowed).
 
 function earlyMs() {
@@ -25,17 +25,12 @@ function checkInMs(att) {
   return Number.isFinite(ms) ? ms : null;
 }
 
-// First slot due: first top-of-hour strictly after check-in.
-// check-in 10:13 -> slot 1 due 11:00. check-in exactly 10:00 -> slot 1 due 11:00.
-// NOTE: setMinutes uses the server's local zone. Run the server with TZ=Asia/Kolkata.
+// First slot due: exactly 1 hour after check-in.
+// check-in 11:18 -> slot 1 due 12:18. check-in exactly 10:00 -> slot 1 due 11:00.
 function firstDueMs(att) {
   const start = checkInMs(att);
   if (start == null) return null;
-  const d = new Date(start);
-  d.setMinutes(0, 0, 0);
-  let due = d.getTime() + 3600000;
-  if (due <= start) due += 3600000;
-  return due;
+  return start + 3600000; // exactly 1 hour after check-in
 }
 
 function dueAtMs(att, slot) {

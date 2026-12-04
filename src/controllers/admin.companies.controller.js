@@ -5,7 +5,30 @@ const User = require('../models/User.model');
 async function listCompanies(req, res) {
   const query = req.user.isSuperAdmin ? {} : { _id: req.user.companyId };
   const companies = await Company.find(query).sort({ createdAt: -1 });
-  res.json(companies.map((c) => c.toJSON()));
+
+  const companyIds = companies.map((c) => c._id);
+  const admins = await User.find({
+    companyId: { $in: companyIds },
+    role: 'admin',
+  }).sort({ createdAt: 1 });
+  const adminByCompany = new Map();
+  for (const admin of admins) {
+    if (!adminByCompany.has(admin.companyId.toString())) {
+      adminByCompany.set(admin.companyId.toString(), admin.username);
+    }
+  }
+
+  res.json(
+    companies.map((c) => {
+      const json = c.toJSON();
+      const adminName = adminByCompany.get(c._id.toString());
+      return {
+        ...json,
+        hasAdmin: !!adminName,
+        adminName: adminName || null,
+      };
+    })
+  );
 }
 
 async function createCompany(req, res) {
